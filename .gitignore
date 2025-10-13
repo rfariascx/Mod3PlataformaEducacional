@@ -1,0 +1,26 @@
+# Build
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs and config
+.vscode/
+.idea/
+.env
+*.sqlite
+*.db
+
+# Logs
+*.log
+
+# EF Core tools
+Migrations/
