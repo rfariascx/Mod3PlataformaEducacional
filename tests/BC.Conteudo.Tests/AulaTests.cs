@@ -23,6 +23,29 @@ namespace BC.Conteudo.Tests
             Assert.Contains("Título da aula não pode ser vazio.", ex.Message);
             Assert.Equal("titulo", ex.ParamName);
         }
+
+        [Fact]
+        public void NaoDeveCriarAulaComTituloApenasEspacos()
+        {
+            var ex = Assert.Throws<ArgumentException>(() => new Aula("   ", null));
+            Assert.Contains("Título da aula não pode ser vazio.", ex.Message);
+            Assert.Equal("titulo", ex.ParamName);
+        }
+
+        [Fact]
+        public void DeveCriarAulaComMaterialUrlNulo()
+        {
+            var aula = new Aula("Aula sem material", null);
+            Assert.Equal("Aula sem material", aula.Titulo);
+            Assert.Null(aula.MaterialUrl);
+        }
+
+        [Fact]
+        public void DeveTrimarTitulo()
+        {
+            var aula = new Aula("  Título com espaços  ", "url");
+            Assert.Equal("Título com espaços", aula.Titulo);
+        }
         
     }
 }

@@ -38,6 +38,34 @@ namespace BC.Conteudo.Tests
             Assert.Contains("Curso não encontrado", resposta.Erro);
         }
 
+        [Fact]
+        public async Task DeveFalharQuandoTituloAulaInvalido()
+        {
+            var curso = new CursoDominio("DDD", "Agregados", 8);
+            var repositorio = new CursoRepositorioFalso(curso);
+            var handler = new CadastrarAulaEmCursoHandler(repositorio);
+            var requisicao = new CadastrarAulaEmCursoRequest("", "http://mat/1");
+
+            var resposta = await handler.ExecutarAsync(curso.Id, requisicao, CancellationToken.None);
+
+            Assert.False(resposta.Sucesso);
+            Assert.Contains("Título da aula", resposta.Erro);
+        }
+
+        [Fact]
+        public async Task DeveFalharQuandoRepositorioLancaExcecao()
+        {
+            var curso = new CursoDominio("DDD", "Agregados", 8);
+            var repositorio = new CursoRepositorioComErro(curso);
+            var handler = new CadastrarAulaEmCursoHandler(repositorio);
+            var requisicao = new CadastrarAulaEmCursoRequest("Aula 1", "http://mat/1");
+
+            var resposta = await handler.ExecutarAsync(curso.Id, requisicao, CancellationToken.None);
+
+            Assert.False(resposta.Sucesso);
+            Assert.Contains("Erro inesperado", resposta.Erro);
+        }
+
         private class CursoRepositorioFalso : ICursoRepositorio
         {
             private readonly CursoDominio? _curso;
@@ -56,6 +84,27 @@ namespace BC.Conteudo.Tests
                 _curso?.AdicionarAula(novaAula);
                 Salvos++;
                 return Task.CompletedTask;
+            }
+
+            public Task AtualizarAsync(CursoDominio curso, CancellationToken ct = default)
+                => Task.CompletedTask;
+        }
+
+        private class CursoRepositorioComErro : ICursoRepositorio
+        {
+            private readonly CursoDominio? _curso;
+
+            public CursoRepositorioComErro(CursoDominio? curso) => _curso = curso;
+
+            public Task AdicionarAsync(CursoDominio curso, CancellationToken ct = default)
+                => Task.CompletedTask;
+
+            public Task<CursoDominio?> ObterPorIdAsync(Guid id, CancellationToken ct = default)
+                => Task.FromResult(_curso is not null && _curso.Id == id ? _curso : null);
+
+            public Task AtualizarAsync(Guid cursoId, Aula novaAula, CancellationToken ct = default)
+            {
+                throw new Exception("Erro no repositório");
             }
 
             public Task AtualizarAsync(CursoDominio curso, CancellationToken ct = default)
