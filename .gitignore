@@ -25,3 +25,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Coverage reports
+**/coverage-report/
+overall-coverage-report/
+TestResults/
