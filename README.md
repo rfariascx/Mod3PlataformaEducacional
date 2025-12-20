@@ -32,3 +32,6 @@ dotnet test
 # Rodar API
 cd src/Api.Web
 dotnet run
+
+# JWT
+- Observação: Para acessar endpoints protegidos, o token JWT deve ser enviado no header Authorization no formato Bearer {token}; a ausência do prefixo Bearer resultará em erro 401 (Unauthorized).
